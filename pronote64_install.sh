@@ -6,12 +6,12 @@ INSTALL_DIR="$HOME/.wine-pronote/drive_c/Program Files/Index Education/Client PR
 WINEPREFIX="$HOME/.wine-pronote"
 WINEARCH=win64
 WINETRICKS_MARKER="$WINEPREFIX/.pronote_win10_done"
-PRONOTE_INSTALLER="pronote_install.exe" 
+PRONOTE_INSTALLER="pronote_install.exe"
 
 # Vérification de la commande wine
 if ! command -v wine &>/dev/null; then
     echo "❌ La commande 'wine' est manquante. Installation en cours..."
-    
+
     if [ -f /etc/debian_version ]; then
         sudo dpkg --add-architecture i386
         sudo apt update
@@ -77,16 +77,16 @@ fi
 
 # Vérification de la version de Windows
 WINE_VERSION=$(WINEPREFIX=~/.wine-pronote winecfg -v 2>&1)
-if [["$WINE_VERSION" != "10" ]]; then
-    echo "❌ La version de Windows dans Wine n'est pas configurée sur Windows 10. Actuellement : $WINE_VERSION"
+if ! [[ $WINE_VERSION =~ (10|11)$ ]]; then
+    echo "❌ La version de Windows dans Wine n'est pas configurée sur Windows 10 ou 11. Actuellement : $WINE_VERSION"
     echo "Lancement de Winetricks pour une mise en place manuelle..."
     WINEPREFIX=$WINEPREFIX winetricks
-    echo "Veuillez configurer manuellement la version de Windows sur Windows 10 dans Winetricks."
+    echo "Veuillez configurer manuellement la version de Windows sur Windows 10 ou 11 dans Winetricks."
     read -p "Appuyez sur Entrée pour continuer une fois que vous avez terminé..."
 
     # Vérification après la mise en place manuelle
     WINE_VERSION=$(WINEPREFIX=$WINEPREFIX winecfg -v 2>&1)
-    if [["$WINE_VERSION" != "10" ]]; then
+    if ! [[ $WINE_VERSION =~ (10|11)$ ]]; then
         echo "❌ La version de Windows est toujours incorrecte. Veuillez vérifier votre configuration."
         exit 1
     else
